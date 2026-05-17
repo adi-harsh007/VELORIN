@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VELORIN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Josefin+Sans:wght@300;400&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #07090B;
+            --text: #C4B89E;
+            --text-dim: #685E52;
+            --text-dimmer: #332D28;
+            --accent: #8B1A1A;
+            --accent-soft: rgba(139, 26, 26, 0.12);
+            --accent-border: rgba(139, 26, 26, 0.28);
+            --cold: #8A9BA8;
+            --echo: #9E8A6A;
+            --font-serif: 'Cormorant Garamond', Georgia, serif;
+            --font-ui: 'Josefin Sans', sans-serif;
+            --type-speed: 20;
+            --para-delay: 380;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: 16px;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-serif);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 1.5rem;
+            overflow-x: hidden;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(circle at 1px 1px, rgba(196, 184, 158, 0.025) 1px, transparent 0);
+            background-size: 3px 3px;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.6) 100%);
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        #game {
+            width: 100%;
+            max-width: 620px;
+            position: relative;
+            z-index: 1;
+            opacity: 1;
+            transition: opacity 0.65s ease;
+        }
+
+        #game.fade-out {
+            opacity: 0;
+        }
+
+        /* TITLE */
+        #title-screen {
+            text-align: center;
+            padding: 4rem 0;
+        }
+
+        .title-word {
+            font-family: var(--font-ui);
+            font-weight: 300;
+            font-size: clamp(3rem, 10vw, 5.5rem);
+            letter-spacing: 0.38em;
+            color: var(--text);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .title-rule {
+            width: 60px;
+            height: 1px;
+            background: var(--accent);
+            margin: 1.8rem auto;
+        }
+
+        .title-quote {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 1rem;
+            color: var(--text-dim);
+            line-height: 1.8;
+            max-width: 380px;
+            margin: 0 auto 3rem;
+        }
+
+        .btn-begin {
+            font-family: var(--font-ui);
+            font-size: 0.68rem;
+            letter-spacing: 0.25em;
+            color: var(--text-dim);
+            background: none;
+            border: 1px solid var(--text-dimmer);
+            padding: 0.75rem 2.5rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: color 0.3s, border-color 0.3s;
+            display: inline-block;
+            margin: 0.3rem;
+        }
+
+        .btn-begin:hover {
+            color: var(--text);
+            border-color: var(--text-dim);
+        }
+
+        /* ACT HEADER */
+        .act-header {
+            margin-bottom: 2.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--text-dimmer);
+        }
+
+        .act-label {
+            font-family: var(--font-ui);
+            font-size: 0.6rem;
+            letter-spacing: 0.32em;
+            color: var(--accent);
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        .act-subtitle {
+            font-family: var(--font-ui);
+            font-size: 0.68rem;
+            letter-spacing: 0.2em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        /* PARAGRAPHS */
+        #narrative {
+            margin-bottom: 2.5rem;
+        }
+
+        .para {
+            font-size: 1.14rem;
+            line-height: 1.95;
+            color: var(--text);
+            margin-bottom: 1.4rem;
+            min-height: 1.95rem;
+        }
+
+        .para:last-child {
+            margin-bottom: 0;
+        }
+
+        .para-quote {
+            font-style: italic;
+            color: #A89A80;
+            padding-left: 1.5rem;
+            border-left: 1px solid var(--text-dimmer);
+            margin: 0.4rem 0 1.4rem;
+        }
+
+        .para-cold {
+            color: var(--cold);
+            font-size: 1.08rem;
+        }
+
+        .para-echo {
+            color: var(--echo);
+            font-style: italic;
+        }
+
+        .para-lead {
+            font-size: 0.92rem;
+            color: #3A3028;
+            line-height: 1.75;
+            margin-bottom: 2.2rem;
+            letter-spacing: 0.02em;
+        }
+
+        /* CURSOR */
+        .cursor {
+            display: inline-block;
+            width: 1px;
+            height: 1em;
+            background: var(--text-dim);
+            margin-left: 2px;
+            vertical-align: text-bottom;
+            animation: blink 0.9s step-end infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0
+            }
+        }
+
+        /* CONTINUE */
+        #continue-btn {
+            display: none;
+            font-family: var(--font-ui);
+            font-size: 0.6rem;
+            letter-spacing: 0.25em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem 0;
+            margin-top: 1rem;
+            transition: color 0.3s;
+            animation: pulse-fade 2.5s ease-in-out infinite;
+        }
+
+        #continue-btn:hover {
+            color: var(--text);
+            animation: none;
+        }
+
+        @keyframes pulse-fade {
+
+            0%,
+            100% {
+                opacity: 0.35
+            }
+
+            50% {
+                opacity: 1
+            }
+        }
+
+        /* CHOICES */
+        #choices {
+            display: none;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 2.5rem;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        #choices.visible {
+            opacity: 1;
+        }
+
+        .choice-label {
+            font-family: var(--font-ui);
+            font-size: 0.56rem;
+            letter-spacing: 0.32em;
+            color: var(--text-dimmer);
+            text-transform: uppercase;
+            margin-bottom: 0.2rem;
+            display: block;
+        }
+
+        .choice-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-dim);
+            background: none;
+            border: 1px solid var(--text-dimmer);
+            padding: 0.9rem 1.2rem;
+            cursor: pointer;
+            transition: color 0.25s, border-color 0.25s, background 0.25s;
+            position: relative;
+        }
+
+        .choice-btn::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--accent);
+            transform: scaleY(0);
+            transition: transform 0.2s ease;
+            transform-origin: bottom;
+        }
+
+        .choice-btn:hover {
+            color: var(--text);
+            border-color: var(--accent-border);
+            background: var(--accent-soft);
+        }
+
+        .choice-btn:hover::before {
+            transform: scaleY(1);
+        }
+
+        /* DP TRACKER */
+        #dp-tracker {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 100;
+            display: flex;
+            gap: 6px;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        #dp-tracker.visible {
+            opacity: 1;
+        }
+
+        .dp-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--text-dimmer);
+            transition: background 0.5s;
+            position: relative;
+        }
+
+        .dp-dot.filled {
+            background: var(--accent);
+        }
+
+        .dp-dot.filled::after {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            background: rgba(139, 26, 26, 0.2);
+            animation: dot-pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes dot-pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.5
+            }
+
+            50% {
+                transform: scale(1.5);
+                opacity: 0
+            }
+        }
+
+        /* SKIP HINT */
+        #skip-hint {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            font-family: var(--font-ui);
+            font-size: 0.56rem;
+            letter-spacing: 0.2em;
+            color: var(--text-dimmer);
+            text-transform: uppercase;
+            opacity: 0;
+            transition: opacity 0.4s;
+            pointer-events: none;
+        }
+
+        #skip-hint.visible {
+            opacity: 1;
+        }
+
+        /* AUDIO BTN */
+        #audio-btn {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 1.5rem;
+            font-family: var(--font-ui);
+            font-size: 0.56rem;
+            letter-spacing: 0.2em;
+            color: var(--text-dimmer);
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: color 0.3s;
+            z-index: 100;
+        }
+
+        #audio-btn:hover {
+            color: var(--text-dim);
+        }
+
+        /* ENDING */
+        .ending-screen {
+            text-align: left;
+            padding: 2rem 0;
+        }
+
+        .ending-number {
+            font-family: var(--font-ui);
+            font-size: 0.6rem;
+            letter-spacing: 0.35em;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .ending-rule {
+            width: 40px;
+            height: 1px;
+            background: var(--text-dimmer);
+            margin: 2rem 0;
+        }
+
+        .ending-final-line {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 1.05rem;
+            color: var(--text-dim);
+            line-height: 1.9;
+            margin-bottom: 3rem;
+            opacity: 0;
+            transition: opacity 1.2s ease;
+        }
+
+        .ending-final-line.visible {
+            opacity: 1;
+        }
+
+        .btn-restart {
+            font-family: var(--font-ui);
+            font-size: 0.6rem;
+            letter-spacing: 0.25em;
+            color: var(--text-dimmer);
+            background: none;
+            border: 1px solid var(--text-dimmer);
+            padding: 0.65rem 2rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            opacity: 0;
+            transition: opacity 0.8s ease, color 0.3s, border-color 0.3s;
+        }
+
+        .btn-restart.visible {
+            opacity: 1;
+        }
+
+        .btn-restart:hover {
+            color: var(--text-dim);
+            border-color: var(--text-dim);
+        }
+
+        /* PLACEHOLDER */
+        .placeholder-screen {
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .placeholder-line {
+            width: 40px;
+            height: 1px;
+            background: var(--text-dimmer);
+            margin: 0 auto 2rem;
+        }
+
+        .placeholder-tag {
+            font-family: var(--font-ui);
+            font-size: 0.6rem;
+            letter-spacing: 0.28em;
+            color: var(--text-dimmer);
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+
+        .placeholder-note {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 0.95rem;
+            color: var(--text-dim);
+            line-height: 1.8;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="dp-tracker">
+        <div class="dp-dot" id="dot-dp01"></div>
+        <div class="dp-dot" id="dot-dp02"></div>
+        <div class="dp-dot" id="dot-dp03"></div>
+        <div class="dp-dot" id="dot-dp04"></div>
+        <div class="dp-dot" id="dot-dp05"></div>
+        <div class="dp-dot" id="dot-dp06"></div>
+    </div>
+    <div id="skip-hint">Click to skip</div>
+    <button id="audio-btn" onclick="AUDIO.toggle()">&#9834; Sound off</button>
+    <div id="game"></div>
+
+    <script>
+        'use strict';
+
+        /* ════════════════════════════════════════════════════
+           VELORIN ENGINE v2
+           ════════════════════════════════════════════════════ */
+
+        /* ── 1. STATE ─────────────────────────────────────── */
+        const STORAGE_KEY = 'velorin_v2';
+
+        const DEFAULT_STATE = {
+            dp01: null, dp02: null, dp03: null, dp04: null, dp05: null, dp06: null,
+            s02: null, s03: null, s04: null, s05: null, s06: null, s07: null,
+            s09: null, s12: null, s14: null, s18: null, s20: null, s21: null,
+            s23: null, s24: null, s25: null, s27: null, s28: null, s31: null, s32: null,
+            echoes: {
+                mothersWords: null,
+                grandfatherGrief: null,
+                watchedFatherInGap: false,
+                cannotStop: false,
+                workerWarned: null,
+                allianceFirst: false,
+                journalistCaution: false,
+                sharedBookTruth: false,
+                redirectedHer: false,
+            },
+            contamination: 0,
+            contaminationLog: [],
+            relationship: { trust: 100, honesty: 100 },
+            currentScene: 'title',
+            visitedScenes: [],
+        };
+
+        let S = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+        const SM = {
+            load() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const saved = JSON.parse(raw);
+                        S = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), saved);
+                        S.echoes = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE.echoes)), saved.echoes || {});
+                        S.relationship = Object.assign({ trust: 100, honesty: 100 }, saved.relationship || {});
+                    }
+                } catch (e) { S = JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+            },
+            save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) { } },
+            reset() { S = JSON.parse(JSON.stringify(DEFAULT_STATE)); try { localStorage.removeItem(STORAGE_KEY); } catch (e) { } },
+            mark(id) { if (!S.visitedScenes.includes(id)) { S.visitedScenes.push(id); this.save(); } },
+        };
+
+        /* ── 2. ECHO ENGINE ───────────────────────────────── */
+        const EE = {
+            update() {
+                const e = S.echoes;
+                e.mothersWords = S.s07 === 'A' ? 'kind' : S.s07 === 'B' ? 'best' : null;
+                e.grandfatherGrief = S.s05 === 'A' ? 'self' : S.s05 === 'B' ? 'empathy' : null;
+                e.watchedFatherInGap = S.s09 === 'B';
+                e.cannotStop = S.s21 === 'B';
+                e.workerWarned = S.dp03 === 'A' ? 'not' : S.dp03 === 'B' ? 'warned' : S.dp03 === 'C' ? 'paused' : null;
+                e.allianceFirst = S.dp04 === 'B';
+                e.journalistCaution = S.s24 === 'B';
+                e.sharedBookTruth = S.dp02 === 'B';
+                e.redirectedHer = S.dp01 === 'C';
+                SM.save();
+            },
+        };
+
+        /* ── 3. CONTAMINATION ─────────────────────────────── */
+        const CT = {
+            TRIGGERS: {
+                dp01_C: { v: 1, r: 'Redirected her. Called it protection.' },
+                dp03_A: { v: 1, r: 'Did not warn the worker. Investigation first.' },
+                s21_B: { v: 1, r: 'Cannot stop. Has given himself to the method.' },
+                s21_monitor: { v: 1, r: 'Monitoring her posts. Called it care.' },
+                s23_strategic: { v: 1, r: 'Read the journalist. Used what he found.' },
+                dp04_A: { v: 1, r: 'Sat with her name for days. Normalization.' },
+            },
+            add(id) {
+                const t = this.TRIGGERS[id];
+                if (!t || S.contaminationLog.includes(id)) return;
+                S.contamination = Math.min(5, S.contamination + t.v);
+                S.contaminationLog.push(id);
+                SM.save();
+            },
+            mod(scene) {
+                const c = S.contamination;
+                const mods = {
+                    act4_watching: c >= 2 ? [cold('You have begun keeping a log. The time he leaves in the morning. The names he repeats. The calls that come after ten at night. You tell yourself this is part of the investigation. The investigation is over. You are still logging.')] : [],
+                    act4_stillwithher: c >= 3 ? [cold('You spent twelve minutes in the car outside before coming up. Running sequences. What to open with. What her face does when she is deciding something. You have been studying it.')] : [],
+                    act4_confrontation: c >= 3 ? [cold('While your father speaks you notice something. The way he builds his argument — starting with what is undeniable, moving to what is uncomfortable, arriving at what he needs you to accept. You have been doing this. Not to your father. To her.')] : [],
+                    ending2: c >= 4 ? [cold('You notice yourself assessing her. Age. Economic profile. Likelihood of follow-up questions. You stop yourself. You are not sure how long you were doing it before you stopped.')] : [],
+                };
+                return mods[scene] || [];
+            },
+        };
+
+        /* ── 4. ENDING CALCULATOR ─────────────────────────── */
+        function calcEnding() {
+            if (S.dp06 === 'B') return 'ending_2';
+            if (S.dp06 === 'A') return 'ending_3';
+            if (S.dp06 === 'C') return 'ending_1';
+            if (S.dp06 === 'D') return 'ending_4';
+            let loy = 0, mor = 0;
+            if (S.dp01 === 'C') loy++; if (S.dp01 === 'B') mor++;
+            if (S.dp02 === 'A') loy++; if (S.dp02 === 'B') mor++;
+            if (S.dp03 === 'A') loy++; if (S.dp03 === 'B') mor++;
+            if (S.dp04 === 'C') loy += 2; if (S.dp04 === 'B') mor++;
+            if (S.dp05 === 'B') loy++; if (S.dp05 === 'A') mor++;
+            loy += Math.floor(S.contamination / 2);
+            if (loy >= 4) return 'ending_2';
+            if (mor >= 4) return 'ending_1';
+            if (S.echoes.journalistCaution) return 'ending_4';
+            return 'ending_3';
+        }
+
+        /* ── 5. PARAGRAPH BUILDERS ────────────────────────── */
+        const p = t => ({ text: t, style: 'normal' });
+        const q = t => ({ text: t, style: 'quote' });
+        const cold = t => ({ text: t, style: 'cold' });
+        const echo = t => ({ text: t, style: 'echo' });
+
+        /* ── 6. SCENES ────────────────────────────────────── */
+        const SCENES = {
+
+            title: () => ({ type: 'title' }),
+
+            /* ACT ONE */
+            act1_hospital: () => ({
+                paragraphs: [
+                    p('The first thing he notices is how small the hands are.'),
+                    p('Not the face. Not the sound. The hands — curled loosely, the way hands curl when they have not yet learned what they are for.'),
+                    p('He is standing beside the bed holding something that weighs almost nothing and cannot understand how something that weighs almost nothing has changed the entire weight of the room.'),
+                    p('His wife is watching him. She has been watching him for the past three minutes without saying anything. This is one of the things about her he has never been able to describe properly — the way she watches. Not waiting for something. Just present.'),
+                    p('She is exhausted. Honestly and completely exhausted in the way that follows something enormous. She is not pretending otherwise.'),
+                    q('How does it feel.'),
+                    p('He does not answer immediately. Not because he does not know. Because the answer is too large for the version of language he currently has available.'),
+                    q('Like something I did not know I was waiting for.'),
+                    p('She smiles. The specific smile she has when he says something true.'),
+                    p('Outside the hospital window the city is doing what the city does — indifferent, continuous, moving through its own purposes with no knowledge of what has just happened in this room.'),
+                    p('He looks down at his son.'),
+                    p('What he actually feels is this — a door he did not know was closed has opened. On the other side of it is everything he intends to do differently.'),
+                    p('His wife reaches up and touches his arm without saying anything.'),
+                    p('He stands there for a long time. The hands are very small. The room is very quiet.'),
+                ],
+                next: 'act1_drawing',
+            }),
+
+            act1_drawing: (S) => ({
+                act: 'ACT ONE', actSub: 'Attachment',
+                lead: ['You are four years old. The living room floor in the evening.'],
+                paragraphs: [
+                    p('You are drawing a house.'),
+                    p('It has four windows, two on top and two on the bottom, which is the correct number of windows for a house. It has a door in the middle that is slightly too large for the walls around it. It has a sun in the corner even though it is evening because houses in drawings always have suns in the corner regardless of what the actual sky is doing.'),
+                    p('Your mother is sitting beside you on the floor.'),
+                    p('She came down to check on you forty minutes ago and never got back up, which is something she does — she arrives somewhere and the arriving becomes the staying without her deciding it.'),
+                    q('Who lives here.'),
+                    p('You look at the house seriously. This requires consideration.'),
+                    q('Us. And a dog.'),
+                    q('We do not have a dog.'),
+                    q('In the drawing we do.'),
+                    p('She accepts this without argument. She picks up the brown crayon and holds it out. You take it without looking up.'),
+                    p('From the hallway the television says something. Your father laughs — the real laugh, the private one, the one that comes from somewhere genuine.'),
+                    p('Your mother looks toward the sound for a moment. Something comfortable crosses her face. The particular ease of a person who knows exactly where they are and finds it enough.'),
+                    q('What is the dog\'s name.'),
+                    q('Bruno.'),
+                    p('She laughs. Not the polite kind. The real kind.'),
+                ],
+                choices: [
+                    { text: 'Something warm that fills the room. You do not have a name for it yet.', stateKey: 's02', value: 'A', next: 'act1_clinic' },
+                    { text: 'Like the drawing is suddenly the best thing you have ever made. Because she laughed. Because you made her do that.', stateKey: 's02', value: 'B', next: 'act1_clinic' },
+                ],
+            }),
+
+            act1_clinic: (S) => ({
+                lead: ['Your father starts taking you to the clinic. You cannot say exactly when this begins. It feels like it was always part of things.'],
+                paragraphs: [
+                    p('Your father says: come with me today. No explanation. You go.'),
+                    p('You sit in the waiting room while he moves through the clinic. An old man takes his arm with both hands while speaking. Your father listens with complete attention — not performing listening, actually there.'),
+                    p('A woman across the room whispers something to her husband. Points at your father. The husband nods.'),
+                ],
+                choices: [
+                    { text: 'He is not just listening. He is actually there. Actually present.', stateKey: 's03', value: 'A', next: 'act1_dinner' },
+                    { text: 'The way the room changes when he walks into it. Like something settles.', stateKey: 's03', value: 'B', next: 'act1_dinner' },
+                ],
+            }),
+
+            act1_dinner: (S) => ({
+                lead: ['Sunday evenings have a specific shape in this house. They always have.'],
+                paragraphs: [
+                    p('Dinner is lamb. Your father makes it on Sundays the way his mother made it, the way his father ate it quietly at the end of long days.'),
+                    p('He tells a story about a misunderstanding at the clinic. Small, funny. Your mother laughs. You do not fully understand the story but you laugh anyway because the laughing is contagious.'),
+                    p('He refills everyone\'s glasses without being asked. Your mother fixes something on your collar without interrupting the conversation.'),
+                ],
+                choices: [
+                    { text: 'Because they are happy and their happiness fills the room completely.', stateKey: 's04', value: 'A', next: 'act1_grandfather' },
+                    { text: 'Because for a moment you are not a child watching adults. You are just part of it.', stateKey: 's04', value: 'B', next: 'act1_grandfather' },
+                ],
+            }),
+
+            act1_grandfather: (S) => ({
+                lead: ['One night your father sits on the edge of your bed and tells you something true.'],
+                paragraphs: [
+                    p('Bedtime. Your father sits on the edge of your bed.'),
+                    p('He tells you about your grandfather properly for the first time. The human version. A man who hummed while he worked. Who could not cook anything except one specific rice dish. Who believed medicine was the closest thing to a genuine conversation with God.'),
+                    p('He was killed before you were born, your father says. By people who were grieving and had nowhere to put it.'),
+                    p('He says it simply. No bitterness in his voice. Not yet.'),
+                    p('He says goodnight. Turns off the light.'),
+                ],
+                choices: [
+                    { text: 'Whether he would have liked you.', stateKey: 's05', value: 'A', next: 'act1_mothersick', onSelect: () => EE.update() },
+                    { text: 'Whether your father misses him the way you would miss your father.', stateKey: 's05', value: 'B', next: 'act1_mothersick', onSelect: () => EE.update() },
+                ],
+            }),
+
+            act1_mothersick: (S) => ({
+                lead: ['You are ten when things begin to change in the house. Nothing is named. You feel it before you understand it.'],
+                paragraphs: [
+                    p('Not dramatic. She is tired more than usual. Sits down during things she used to stand through. Your father watches her with a specific quality of attention you notice without understanding.'),
+                    p('One evening you find her sitting at the kitchen table not doing anything. Just sitting. She looks up when you come in and smiles — the real smile, completely — and asks how your day was.'),
+                ],
+                choices: [
+                    { text: 'Talk. About small things. You fill the silence because that is what you do.', stateKey: 's06', value: 'A', next: 'act1_lastgoodday' },
+                    { text: 'Just sit. You do not need to fill the silence with her. You never have.', stateKey: 's06', value: 'B', next: 'act1_lastgoodday' },
+                ],
+            }),
+
+            act1_lastgoodday: (S) => ({
+                lead: ['The year you are eleven. A good day in the garden.'],
+                paragraphs: [
+                    p('She is having a good day. She is in the garden — sitting with her face toward the light. The illness is visible now but it is not winning today.'),
+                    p('You come out and sit with her.'),
+                    p('Your father appears in the doorway for a moment. Looks at the two of you. Something crosses his face that you notice but cannot fully read — part pride, part grief, part something else. He goes back inside.'),
+                    p('Your mother says something to you. You will remember it for the rest of your life but you do not know that yet.'),
+                ],
+                choices: [
+                    {
+                        text: '"Be kind. Even when the world makes it difficult. Especially then."',
+                        stateKey: 's07', value: 'A', next: 'act1_shesgone',
+                        onSelect: () => EE.update(),
+                    },
+                    {
+                        text: '"You are the best thing that ever happened to this family. Do not let anyone tell you otherwise."',
+                        stateKey: 's07', value: 'B', next: 'act1_shesgone',
+                        onSelect: () => EE.update(),
+                    },
+                ],
+            }),
+
+            act1_shesgone: () => ({
+                type: 'special',
+                paragraphs: [
+                    p('Your father tells you in the morning.'),
+                    p('He sits on the edge of your bed the way he used to when he told you about your grandfather. He holds your hand. He does not cry in front of you which you will understand later was the hardest thing he ever did.'),
+                    p('You are twelve years old.'),
+                    p('The house is very quiet after that.'),
+                    p('It stays quiet for a long time.'),
+                ],
+                next: 'act1_gap',
+                specialContinue: 'Time passes.',
+            }),
+
+            act1_gap: (S) => ({
+                lead: ['What follows is not a scene. Just the shape of years.'],
+                paragraphs: [
+                    p('Fragments. First day back at school. A birthday your father forgot and then remembered at the last minute. The son getting taller. The clinic expanding — more calls, later nights. Your father at the dinner table, present but somewhere else behind his eyes.'),
+                ],
+                choices: [
+                    { text: 'How quickly ordinary life came back. How strange that felt.', stateKey: 's09', value: 'A', next: 'act1_now', onSelect: () => EE.update() },
+                    { text: 'How slowly your father came back. Or whether he came back at all.', stateKey: 's09', value: 'B', next: 'act1_now', onSelect: () => EE.update() },
+                ],
+            }),
+
+            act1_now: (S) => ({
+                act: 'ACT TWO', actSub: 'The First Crack',
+                lead: ['You are twenty-two.'],
+                paragraphs: [
+                    p('This is where you live.'),
+                    p('This is what you have.'),
+                    p('You have never had a reason to look at it closely.'),
+                ],
+                next: 'act2_normal',
+            }),
+
+            /* ACT TWO */
+            act2_normal: (S) => ({
+                lead: ['A Tuesday. Nothing distinguishes it from the Tuesdays before it.'],
+                paragraphs: [
+                    p('Morning. You are gaming. Have been for a few hours. Your father left for the clinic early — you heard the door. The house is comfortable and quiet in the way expensive houses are quiet.'),
+                    p('Your phone buzzes. She is asking if you are coming over later. You say yes without stopping the game.'),
+                    p('At one point you hear your father\'s voice through a wall — a phone call, already in progress. You cannot make out the words. Just the tone. Businesslike. Different from dinner.'),
+                    p('You do not think about it. The game resumes.'),
+                ],
+                next: 'act2_study',
+            }),
+
+            act2_study: (S) => ({
+                lead: ['Some days after that. An ordinary afternoon.'],
+                paragraphs: [
+                    p('You are looking for a USB cable.'),
+                    p('Your father\'s study is the last room you have not checked. The door is slightly open. You go in without thinking — you have been in here before, just never with attention.'),
+                    p('You find the cable almost immediately. But the middle drawer is slightly ajar. A corner of a folder visible. Your father\'s handwriting in blue ink on the tab.'),
+                    p('You look. A patient file. A name at the top. A date eight months ago. Some notations you do not have the vocabulary to parse.'),
+                    p('You put it back. Take the cable. Leave.'),
+                ],
+                choices: [
+                    { text: 'Nothing. It was a patient file. Your father is a doctor. This is what doctors have.', stateKey: 's12', value: 'A', next: 'act2_article' },
+                    { text: 'Nothing. But you remember the name. Without deciding to.', stateKey: 's12', value: 'B', next: 'act2_article' },
+                ],
+            }),
+
+            act2_article: (S) => ({
+                lead: ['Eleven days pass in the usual way.'],
+                paragraphs: [
+                    p('Eleven days later.'),
+                    p('You are on your phone. An article surfaces without invitation. A family speaking about a relative. Unusual health complications. A feeling that questions were not answered.'),
+                    ...(S.s12 === 'B'
+                        ? [p('His name is in the third paragraph. You already know it before you finish the sentence.')]
+                        : [p('His name is in the third paragraph. You read it twice before you understand why it stopped you.')]
+                    ),
+                    p('You close it. You open it again. You sit with this for a long time.'),
+                    p('You close the article. You go to sleep. You do not forget it.'),
+                ],
+                next: 'act2_herplace',
+            }),
+
+            act2_herplace: (S) => ({
+                lead: ['That same evening.'],
+                paragraphs: [
+                    p('You arrive that evening. She is reading the plain-covered book with no author name on the front.'),
+                    p('Her mother comes out of the kitchen briefly. Brings tea without being asked. Asks about college. Then she says:'),
+                    q('Your father helped my cousin last year. We do not forget things like that.'),
+                    p('You smile. Say your father will be glad to hear it. You mean it completely.'),
+                    p('She goes back to the kitchen. You watch her go.'),
+                ],
+                choices: [
+                    { text: 'Proud. Simply and completely proud of who your father is to people.', stateKey: 's14', value: 'A', next: 'act2_dp01' },
+                    { text: 'Grateful. That your father is someone people speak of this way.', stateKey: 's14', value: 'B', next: 'act2_dp01' },
+                ],
+            }),
+
+            act2_dp01: (S) => ({
+                paragraphs: [
+                    p('She closes the book. She has been noticing something for a few weeks — people in the area getting sick in ways that do not track. Families that got answers that felt like form letters.'),
+                    p('She names the Mehta family. Their father. Fifty-three. Died last year.'),
+                    p('She is not dramatic about it. Still, precise, looking at the thing directly.'),
+                    p('The article is still in you. The name from the file. Her mother\'s warmth moments ago. Something in you has gone very quiet.'),
+                ],
+                choices: [
+                    {
+                        text: 'Say nothing. Listen. Let her keep pulling the thread.',
+                        dp: 'dp01', value: 'A', next: 'act2_dp01a',
+                        onSelect: () => { EE.update(); S.relationship.honesty = Math.max(0, S.relationship.honesty - 5); SM.save(); },
+                    },
+                    {
+                        text: 'Mention the article. Something similar, you say. Probably nothing.',
+                        dp: 'dp01', value: 'B', next: 'act2_dp01b',
+                        onSelect: () => EE.update(),
+                    },
+                    {
+                        text: 'Ask her about the book. Change the subject gently. She follows.',
+                        dp: 'dp01', value: 'C', next: 'act2_dp01c',
+                        onSelect: () => { EE.update(); CT.add('dp01_C'); S.relationship.trust = Math.max(0, S.relationship.trust - 12); S.relationship.honesty = Math.max(0, S.relationship.honesty - 15); SM.save(); },
+                    },
+                ],
+            }),
+
+            act2_dp01a: (S) => ({
+                lead: ['Later. Walking home.'],
+                paragraphs: [
+                    p('You say nothing.'),
+                    p('She keeps talking. More names, more patterns. She is building something. You can see the shape of it forming.'),
+                    p('The name from the file does not appear. Not tonight.'),
+                    p('Later, walking home, you read the article again in the dark. Three points. You count them as you walk.'),
+                    p('That is how patterns begin.'),
+                ],
+                next: 'act2_bookgiven',
+            }),
+
+            act2_dp01b: (S) => ({
+                lead: ['Still that evening. The book open between you.'],
+                paragraphs: [
+                    p('You tell her about the article. You frame it carefully — something you came across, probably nothing, but the name was familiar.'),
+                    q('Which name?'),
+                    p('You tell her. She is quiet for a moment. Then she opens the book to a marked page.'),
+                    q('That name is in here. Not directly. But the circumstances match.'),
+                    p('She holds the book out. You see her underlining for the first time.'),
+                ],
+                next: 'act2_bookgiven',
+            }),
+
+            act2_dp01c: (S) => ({
+                lead: ['The evening moves on. You let it.'],
+                paragraphs: [
+                    p('You ask her about the book. Something else she has been reading.'),
+                    p('She looks at you for a moment — the look she gets when she is deciding whether to press — and then she follows you away from it.'),
+                    p('You talk about other things. The evening passes.'),
+                    p('Walking home you understand that you have done something. Not a large thing. A small specific turning away.'),
+                    p('You are not sure what you were afraid of.'),
+                ],
+                next: 'act2_bookgiven',
+            }),
+
+            act2_bookgiven: (S) => ({
+                lead: ['The following week.'],
+                paragraphs: [
+                    p('She lends you the book the following week.'),
+                    q('Read the first two chapters at least. Then tell me what you think.'),
+                    p('You take it home.'),
+                ],
+                next: 'act2_reading',
+            }),
+
+            act2_reading: (S) => ({
+                lead: ['That night.'],
+                paragraphs: [
+                    p('You read all of it. In one night.'),
+                    p('The journalist wrote carefully. No names. Just circumstances, systems, patterns. The mechanics of gratitude as leverage.'),
+                    p('You do not find it dry.'),
+                    p('Because you have inside knowledge she does not have. The manufacturing process described — the cost structure, the distribution mechanism, the relationship between the clinic and the pharmacy and the community that has nowhere else to go. You have seen the edges of these things in passing. In the background of a life you did not examine.'),
+                    p('For her it is a pattern.'),
+                    p('For you it is a confession.'),
+                    p('You turn to the page she has marked. Her underlining in pencil:'),
+                    q('The most durable empires are built on gratitude. Gratitude asks no questions.'),
+                    p('You read it three times. You think about the old woman on your street who lights a candle for your grandfather every week. You think about yourself, growing up inside all of this, warm and fed and entirely unquestioning.'),
+                    p('You close the book.'),
+                ],
+                choices: [
+                    { text: 'Everything looks the same. That is somehow the problem.', stateKey: 's18', value: 'A', next: 'act2_dp02' },
+                    { text: 'You. Something in you has shifted and you can feel it moving and you cannot stop it.', stateKey: 's18', value: 'B', next: 'act2_dp02' },
+                ],
+            }),
+
+            act2_dp02: (S) => ({
+                paragraphs: [
+                    p('The next time you see her she asks what you thought.'),
+                    p('You consider the question for longer than she was probably expecting.'),
+                ],
+                choices: [
+                    {
+                        text: 'Return the book. Say it was interesting. Nothing more.',
+                        dp: 'dp02', value: 'A', next: 'act2_dp02a',
+                        onSelect: () => { EE.update(); S.relationship.trust = Math.max(0, S.relationship.trust - 10); S.relationship.honesty = Math.max(0, S.relationship.honesty - 10); SM.save(); },
+                    },
+                    {
+                        text: 'Tell her it felt local. That something in it seemed familiar. You do not explain why.',
+                        dp: 'dp02', value: 'B', next: 'act2_dp02b',
+                        onSelect: () => EE.update(),
+                    },
+                    {
+                        text: 'Ask to keep it a little longer. You want to read certain sections again.',
+                        dp: 'dp02', value: 'C', next: 'act2_dp02c',
+                        onSelect: () => EE.update(),
+                    },
+                ],
+            }),
+
+            act2_dp02a: (S) => ({
+                lead: ['The next time you see her.'],
+                paragraphs: [
+                    p('You return the book. Say it was well-researched. Unsettling.'),
+                    q('That\'s it?'),
+                    q('What else is there to say.'),
+                    p('Not a question. She takes the book back.'),
+                    p('You carry the knowledge alone. Which is what you chose.'),
+                ],
+                next: 'act3_s20',
+            }),
+
+            act2_dp02b: (S) => ({
+                lead: ['The next time you see her.'],
+                paragraphs: [
+                    p('You tell her it felt local. The geography. The profile of the patients. Something in it placed itself here.'),
+                    q('I thought the same thing.'),
+                    p('She opens the book. You look at it together. You are standing closer to the truth than either of you realizes. The distance is a single name.'),
+                ],
+                next: 'act3_s20',
+            }),
+
+            act2_dp02c: (S) => ({
+                lead: ['She lets you keep it. Days pass.'],
+                paragraphs: [
+                    p('She lets you keep it.'),
+                    p('Over the following days you return to specific sections. You make notes in a separate notebook — not in the book, never in the book. Each entry smaller than the last, as if you understand instinctively that you are writing something that should not be found.'),
+                    p('You are becoming methodical. You did not know you were capable of this.'),
+                ],
+                next: 'act3_s20',
+            }),
+
+            /* ACT THREE — Investigation */
+            act3_s20: (S) => ({
+                act: 'ACT THREE', actSub: 'Investigation',
+                lead: ['Your father is at the clinic. The house is empty.'],
+                paragraphs: [
+                    p('You go to the study deliberately. This time not looking for something else. Looking.'),
+                    p('You sit at the desk. Open the middle drawer properly. The file is still there. You photograph every page with your phone. Put it back exactly as you found it.'),
+                    p('You sit in your father\'s chair for a moment before leaving. The chair is comfortable. The room smells like him. Everything here is familiar.'),
+                ],
+                choices: [
+                    { text: 'A room you\'ve known your whole life. Nothing unusual. Nothing hidden.', stateKey: 's20', value: 'A', next: 'act3_s21' },
+                    { text: 'A room you\'ve known your whole life. And for the first time you understand that\'s exactly the problem.', stateKey: 's20', value: 'B', next: 'act3_s21' },
+                ],
+            }),
+
+            act3_s21: (S) => ({
+                lead: ['Weeks. No single dramatic discovery. Accumulation.'],
+                onEnter: () => { CT.add('s21_monitor'); },
+                paragraphs: [
+                    p('Medical literature you barely understand but read anyway. Local news archives going back years. The journalist\'s book cross-referenced against what you know. Your gaming hours replaced entirely by this — the same focused persistence applied to something real for the first time.'),
+                    p('You are good at this. That surprises you.'),
+                    p('A notebook fills. Each entry smaller than the last — as if you understand instinctively that you are writing something that should not be found.'),
+                    p('During this period you also begin checking her posts. What she has been reading. What she has shared. You tell yourself this is to track where her investigation is heading — to know what she is finding before she tells you, so you can manage what she approaches next.'),
+                    p('You are doing this to protect her.'),
+                    p('Your father tells himself everything he does is to protect his family.'),
+                    p('You notice this parallel one evening while your phone is in your hand. You put it down. Then pick it up again and keep reading.'),
+                    p('You also begin preparing before you see her. Not written notes — but sequences. What to lead with. What to hold back. What to observe in her face when you say certain things. You rehearse conversations with the person you love most in your head before you are in the room with her.'),
+                    p('You do not remember exactly when this started.'),
+                ],
+                choices: [
+                    {
+                        text: 'Like you finally understand what you\'re actually for.',
+                        stateKey: 's21', value: 'A', next: 'act3_s21b',
+                    },
+                    {
+                        text: 'Like you\'re not sure you can stop even if you wanted to.',
+                        stateKey: 's21', value: 'B', next: 'act3_s21b',
+                        onSelect: () => { CT.add('s21_B'); EE.update(); },
+                    },
+                ],
+            }),
+
+            act3_s21b: (S) => ({
+                lead: ['Your father mentions a home visit offhand at dinner. A family on the far side of the city. The clinic does not normally reach that far.'],
+                paragraphs: [
+                    p('You are in that area the following afternoon. This is true. You tell yourself the rest is coincidence.'),
+                    p('You watch from across the street.'),
+                    p('Your father goes to a building that is not the kind of building your family lives in. He carries nothing that looks medical — just a bag, ordinary, the kind anyone might carry. He is inside for nearly an hour.'),
+                    p('When he comes out he stands on the pavement for a moment. Looks at nothing in particular. Then walks to where he parked.'),
+                    p('He does not know he is being watched. There is no performance in this. Whatever happened in that building happened without an audience.'),
+                    p('You follow your father\'s car at a distance until the roads separate.'),
+                    p('You do not know what to do with what you just saw.'),
+                ],
+                next: 'act3_dp03',
+            }),
+
+            /* SCENE 22 — The Clinic Worker — DP-03 */
+            act3_dp03: (S) => ({
+                lead: ['A Thursday. You are buying coffee at the place near the clinic.'],
+                paragraphs: [
+                    p('You run into someone who works at the clinic. Old acquaintance — someone you have seen around for years, always been friendly with. You make small talk. He asks about college. You ask about the clinic.'),
+                    p('He mentions something offhand. A new protocol. An unusual form patients have been signing lately. Something administrative that seemed different from standard procedure.'),
+                    q('Probably nothing. Just — different, you know?'),
+                    p('He does not know what he has said. You do.'),
+                    p('You smile. Say something neutral. The conversation moves on. He finishes his coffee and leaves.'),
+                    p('You sit with the cup in your hands for a long time after that.'),
+                    p('You also know this: if your father ever traces how you found certain things, this person is standing exactly where the line leads back to.'),
+                ],
+                choices: [
+                    {
+                        text: 'Follow the thread. Don\'t warn the worker. The investigation comes first.',
+                        dp: 'dp03', value: 'A', next: 'act3_dp03a',
+                        onSelect: () => { CT.add('dp03_A'); EE.update(); },
+                    },
+                    {
+                        text: 'Follow the thread. But find a way to warn him to be careful. Without explaining why.',
+                        dp: 'dp03', value: 'B', next: 'act3_dp03b',
+                        onSelect: () => EE.update(),
+                    },
+                    {
+                        text: 'Pause the investigation. The danger to him makes you reconsider.',
+                        dp: 'dp03', value: 'C', next: 'act3_dp03c',
+                        onSelect: () => EE.update(),
+                    },
+                ],
+            }),
+
+            act3_dp03a: (S) => ({
+                lead: ['You follow the thread.'],
+                paragraphs: [
+                    p('Over the following days you use what the worker told you to access more. The new protocol. The forms. The language used to obtain consent from people who do not fully understand what they are consenting to.'),
+                    p('The investigation accelerates significantly.'),
+                    p('You do not call him. You do not warn him. You file his name alongside everything else — a source, an access point, a person whose safety you weighed against information and found lighter.'),
+                    p('You did not decide this. It just happened. That is how it felt.'),
+                ],
+                next: 'act3_s23',
+            }),
+
+            act3_dp03b: (S) => ({
+                lead: ['You follow the thread. And then you make a call.'],
+                paragraphs: [
+                    p('You find a way to warn him. Nothing specific. You say you heard the clinic is being looked at — by whom, you do not say. You tell him to be careful about what he mentions to people. To watch what he signs.'),
+                    q('Why are you telling me this?'),
+                    q('Because you mentioned something last week that stayed with me. Just — be careful.'),
+                    p('He becomes cautious after that. Less available. The investigation slows. But he is safe.'),
+                ],
+                next: 'act3_s23',
+            }),
+
+            act3_dp03c: (S) => ({
+                lead: ['You pause.'],
+                paragraphs: [
+                    p('You stop. Not permanently. But the danger to someone who does not know they are in danger makes you step back.'),
+                    p('The guilt of what you have already found sits unaccompanied. The notebook on your desk. The photographs on your phone. Evidence of something you are choosing, for now, not to pursue further.'),
+                    p('The pause does not last. You know it will not last even as you take it. But it costs time. And time, in this particular situation, is not a neutral resource.'),
+                ],
+                next: 'act3_s23',
+            }),
+
+            /* SCENE 23 — Finding The Journalist */
+            act3_s23: (S) => ({
+                lead: ['No author name on the book. You start from that.'],
+                onEnter: () => { CT.add('s23_strategic'); },
+                paragraphs: [
+                    p('Publishing records. A small press that no longer exists. An email address that bounces. A forum post from three years ago with a partial name. A library database that cross-references ISBNs.'),
+                    p('Three weeks of this alongside everything else.'),
+                    p('Then — a response. Cautious. One line.'),
+                    q('Who are you and why are you looking.'),
+                    p('You stare at the response for a long time.'),
+                    p('Before you write back you spend time reading what the journalist has written elsewhere. Old pieces. Interview fragments. The way the man phrases things. What he values. What he distrusts.'),
+                    p('You are building a profile before making contact. Identifying the right pressure points. The right assurances. The right tone.'),
+                    p('You construct your response with this in mind. Not dishonestly. Everything you write is true. But the truth is arranged. Curated. Deployed in the sequence most likely to produce the desired result.'),
+                    p('You get the meeting.'),
+                    p('Afterward you sit with your phone in your hand and notice what you just did. You read a person the way your father reads patients. Found the vulnerability and moved toward it carefully.'),
+                ],
+                choices: [
+                    { text: 'The truth. Your name. Your father\'s name. What you\'ve found.', stateKey: 's23', value: 'A', next: 'act3_s24' },
+                    { text: 'Something careful. Enough to show you know things. Not enough to expose yourself yet.', stateKey: 's23', value: 'B', next: 'act3_s24' },
+                ],
+            }),
+
+            /* SCENE 24 — Meeting The Journalist */
+            act3_s24: (S) => ({
+                lead: ['Somewhere neutral. A place neither of you chose for comfort.'],
+                paragraphs: [
+                    p('He is older than you expected. Cautious in person in the way people are cautious when they have lived near something dangerous for a long time.'),
+                    p('You start talking. Show what you know — the inside details, the manufacturing process, the clinic\'s architecture. Things no outside investigator could have.'),
+                    p('His face changes slowly. Not surprise exactly. Recognition.'),
+                    p('He opens a bag. Takes out a folder. Old manila. Thick.'),
+                    p('Everything he did not publish. Every name. Every record.'),
+                    q('I was waiting. Not actively. But I kept it all.'),
+                    p('You look at what this man has been carrying for years. The incomplete truth he published and the complete truth he kept in a folder and took home.'),
+                    ...(S.s23 === 'A'
+                        ? [p('He handles you carefully. You are both the source and the subject. Your motives are the most unusual thing he has encountered in thirty years of this work.')]
+                        : [p('He respects you differently for having earned this meeting over weeks of careful messages. The trust was built before the room.')]
+                    ),
+                ],
+                choices: [
+                    { text: 'Relief. Someone else has been carrying part of this.', stateKey: 's24', value: 'A', next: 'act3_s25' },
+                    {
+                        text: 'Something lonelier than that. He published what he could and went home. The rest stayed in this folder.',
+                        stateKey: 's24', value: 'B', next: 'act3_s25',
+                        onSelect: () => EE.update(),
+                    },
+                ],
+            }),
+
+            /* SCENE 25 — The Trial Records */
+            act3_s25: (S) => ({
+                lead: ['The trial records arrive. Not all at once. In pieces that assemble themselves.'],
+                paragraphs: [
+                    p('Inside the journalist\'s files — and through your own continued digging — the Velorin trial documentation assembles.'),
+                    p('Velorin. A drug targeting treatment-resistant depression combined with chronic fatigue. Genuine need. Real patients. In most subjects — remarkable results. Energy returns. Depression lifts. People feel like themselves for the first time in years.'),
+                    p('In fifteen to twenty percent of patients: cardiac side effects. Irregular rhythms. Manageable in most cases. In patients with unscreened pre-existing cardiac conditions — occasionally fatal.'),
+                    p('The deaths get absorbed into existing statistics. Poor patients with depression have comorbidities. A cardiac death in this population raises no flags.'),
+                    p('Your father knows about the cardiac risk. He is adjusting the formula. He believes he is months from solving it.'),
+                    p('The notation appears repeatedly throughout the records.'),
+                    q('Monitor. Do not inform.'),
+                    p('You read it four times.'),
+                ],
+                choices: [
+                    { text: 'Nothing. You sit completely still. You keep reading.', stateKey: 's25', value: 'A', next: 'act3_dp04' },
+                    { text: 'Close the folder. Just for a moment. Just to breathe.', stateKey: 's25', value: 'B', next: 'act3_dp04' },
+                ],
+            }),
+
+            /* SCENE 26 — Her Name — DP-04 (SPECIAL) */
+            act3_dp04: (S) => ({
+                type: 'special',
+                specialDelay: 6000,
+                specialContinue: 'You already knew it was going to be her.',
+                paragraphs: [
+                    p('You are going through the patient list in the trial documentation. Names. Ages. Dates enrolled. Current status.'),
+                    p('You are halfway down the third page when you see it.'),
+                    p('Her mother\'s name.'),
+                    p('Current status: enrolled. Cardiac irregularity noted. Monitoring ongoing.'),
+                    q('Monitor. Do not inform.'),
+                    p('The page does not change. The name does not change.'),
+                ],
+                choices: [
+                    {
+                        text: 'Sit with it. Days pass before you do anything.',
+                        dp: 'dp04', value: 'A', next: 'act4_s27',
+                        onSelect: () => { CT.add('dp04_A'); EE.update(); },
+                    },
+                    {
+                        text: 'Go to the journalist immediately. Share the trial records.',
+                        dp: 'dp04', value: 'B', next: 'act4_s27',
+                        onSelect: () => EE.update(),
+                    },
+                    {
+                        text: 'Find a way to get her mother proper medical attention. Without revealing why.',
+                        dp: 'dp04', value: 'C', next: 'act4_s27',
+                        onSelect: () => EE.update(),
+                    },
+                ],
+            }),
+
+            /* ACT FOUR — Convergence */
+
+            /* SCENE 27 — Days of Watching */
+            act4_s27: (S) => ({
+                act: 'ACT FOUR', actSub: 'Convergence',
+                lead: ['You know everything now. Life continues around you as if it does not.'],
+                paragraphs: [
+                    p('You go to college. Come home. Your father is at the dinner table. He passes the salt. Asks how classes are going. Makes the same tea he always makes after dinner.'),
+                    p('You watch him.'),
+                    p('You are looking for the monster and keep finding the father. The laugh is still the real one. The hands that pass the salt are the same hands that held you in the hospital. The man who talks about his patients with genuine care is the same man whose files contain the notation.'),
+                    ...(S.echoes.watchedFatherInGap ? [p('You have done this before. In those years after your mother died. Watching him at this table, trying to read what was behind his eyes. You were practicing for something you did not yet know was coming.')] : []),
+                    ...CT.mod('act4_watching'),
+                    p('One evening your father says something that makes you laugh. Genuinely. Without deciding to.'),
+                ],
+                choices: [
+                    { text: 'Feel it. Let it be what it is. The laugh is real even if everything else is complicated.', stateKey: 's27', value: 'A', next: 'act4_s28' },
+                    { text: 'Feel it and then feel something underneath it. Like laughing in a house that is already on fire.', stateKey: 's27', value: 'B', next: 'act4_s28' },
+                ],
+            }),
+
+            /* SCENE 28 — Still With Her */
+            act4_s28: (S) => ({
+                lead: ['You have not told her yet.'],
+                paragraphs: [
+                    p('You spend time together during this period. She is still investigating her thread — more connections, more names, more careful cross-referencing. She is getting closer without knowing she is getting closer.'),
+                    p('You listen. Ask questions that guide her slightly away from certain things without her noticing. You tell yourself this is protecting her.'),
+                    p('You know it is also protecting yourself from having to tell her.'),
+                    ...CT.mod('act4_stillwithher'),
+                    p('Before you see her now you prepare. Not notes — sequences. What to open with. What to leave out. What to watch for in her face when you move from one topic to another.'),
+                    p('You are rehearsing for a conversation with the person who knows you best.'),
+                    ...(S.echoes.redirectedHer ? [p('She has not brought up that evening again. The one where you changed the subject. She does not need to. You can feel it sitting in the room between you every time you arrive with your sequences prepared.')] : []),
+                    p('There is something different between you now. A room you have not let her into. She feels it without naming it. She watches you sometimes with a question she does not ask.'),
+                ],
+                choices: [
+                    { text: 'Trust. She still trusts you completely. That is the hardest thing to look at right now.', stateKey: 's28', value: 'A', next: 'act4_s29' },
+                    { text: 'A question forming that she has decided not to ask yet. She is giving you time. She should not have to.', stateKey: 's28', value: 'B', next: 'act4_s29' },
+                ],
+            }),
+
+            /* SCENE 29 — The Decision to Tell Her */
+            act4_s29: (S) => ({
+                lead: ['An ordinary evening. She is reading something on her phone.'],
+                paragraphs: [
+                    p('You are sitting together. She says something about the families in the area. With her whole kind heart.'),
+                    q('Someone should do something. The families deserve to know what happened to their people.'),
+                    p('She means it completely. This is who she is — the person who reads and notices and cares about strangers she will never meet.'),
+                    p('You look at her.'),
+                    p('She gives the world the honesty she deserves to receive. You have been withholding it from her while she does this.'),
+                    p('That contradiction becomes unbearable in this specific moment. Not because of pressure. Not because of circumstance. Because her own goodness made your silence impossible to maintain.'),
+                    p('You open your mouth.'),
+                ],
+                next: 'act4_dp05',
+            }),
+
+            /* SCENE 30 — Telling Her — DP-05 */
+            act4_dp05: (S) => ({
+                lead: ['You tell her.'],
+                paragraphs: [
+                    p('You are sitting together. The room is ordinary. She is looking at you.'),
+                    p('There is no good way to do this. You have thought about it for weeks and there is no arrangement of words that does not break something.'),
+                ],
+                choices: [
+                    {
+                        text: 'Start from the beginning. The study. The file. The article. Walk her through the journey you took.',
+                        dp: 'dp05', value: 'A', next: 'act4_dp05a',
+                        onSelect: () => { EE.update(); S.relationship.trust = Math.min(100, S.relationship.trust + 5); SM.save(); },
+                    },
+                    {
+                        text: 'Her mother first. Say it directly. Everything else can come after.',
+                        dp: 'dp05', value: 'B', next: 'act4_dp05b',
+                        onSelect: () => { EE.update(); S.relationship.honesty = Math.min(100, S.relationship.honesty + 10); SM.save(); },
+                    },
+                    {
+                        text: 'The system first. The trials. The drug. The scope of it. Let her ask about her mother when she is ready.',
+                        dp: 'dp05', value: 'C', next: 'act4_dp05c',
+                        onSelect: () => { EE.update(); S.relationship.trust = Math.max(0, S.relationship.trust - 10); S.relationship.honesty = Math.max(0, S.relationship.honesty - 8); SM.save(); },
+                    },
+                ],
+            }),
+
+            act4_dp05a: (S) => ({
+                lead: ['You start at the beginning.'],
+                paragraphs: [
+                    p('The study. The file. The article. The book she lent you. The journalist. The trial records. You walk her through everything in the order you found it.'),
+                    p('She is very still.'),
+                    p('When you get to her mother\'s name she does not react the way you expected. No sound. No visible change. She just stops being in the room for a moment. Her eyes go somewhere else.'),
+                    p('Then she comes back.'),
+                    q('How long have you known.'),
+                    p('You tell her the truth. She nods. Once.'),
+                    ...(S.echoes.allianceFirst ? [echo('She looks at you. "Did you tell someone else before me?" You nod. She takes that in.')] : []),
+                    ...(S.echoes.sharedBookTruth ? [echo('"I knew you had more," she says. "You were showing me the edge."')] : []),
+                    q('You gave me the journey. Thank you for that.'),
+                    p('You are not sure what she means. You will understand later that she meant: you respected her enough to show her how you got here, instead of just handing her the ending.'),
+                ],
+                next: 'act4_s31',
+            }),
+
+            act4_dp05b: (S) => ({
+                lead: ['Her mother.'],
+                paragraphs: [
+                    p('You say it. Her mother\'s name is in a trial. A drug called Velorin. Cardiac side effects that are being monitored but not disclosed. Your father is running the trials.'),
+                    p('Everything at once.'),
+                    p('She stands up. Sits down. Stands up again.'),
+                    q('My mother.'),
+                    p('Not a question. A verification. She is checking whether the words she heard are the words you said.'),
+                    p('You reach for her hand. She lets you take it. Then she takes it back. Then she lets you take it again.'),
+                    ...(S.echoes.allianceFirst ? [echo('She asks softly, "Did you tell someone else before me?" You nod. She closes her eyes.')] : []),
+                    ...(S.echoes.sharedBookTruth ? [echo('"I knew you had more," she says. "You were showing me the edge."')] : []),
+                    p('The rest of the conversation happens in a very small voice.'),
+                ],
+                next: 'act4_s31',
+            }),
+
+            act4_dp05c: (S) => ({
+                lead: ['You start with the system.'],
+                paragraphs: [
+                    p('The trials. The drug. The scope. The notation. You give her the architecture first — the way the journalist would, the way the book did. Systemic. Documented. Careful.'),
+                    p('She listens. She is good at listening to difficult things.'),
+                    p('Then she asks the question you were waiting for.'),
+                    q('Is my mother in the trial.'),
+                    p('You were going to get there. You were. But she asked before you arrived.'),
+                    q('Yes.'),
+                    p('She is quiet for a long time.'),
+                    ...(S.echoes.allianceFirst ? [echo('"Did you tell someone else before me?" she asks. You nod.')] : []),
+                    ...(S.echoes.sharedBookTruth ? [echo('"I knew you had more," she says. "You were showing me the edge."')] : []),
+                    q('I had to find it myself. In your version of telling me — I still had to find it myself.'),
+                    p('She is right.'),
+                ],
+                next: 'act4_s31',
+            }),
+
+            /* SCENE 31 — Her Aftermath */
+            act4_s31: (S) => ({
+                lead: ['The days after.'],
+                paragraphs: [
+                    p('She does not call for two days. On the third day she sends a message. Four words.'),
+                    q('Come over. Bring everything.'),
+                    p('You bring the notebook. The photographs. The journalist\'s folder. She sits on the floor with all of it spread around her and reads for three hours without speaking.'),
+                    p('You watch her read. You have seen her read before — the book, the articles, the research. This is different. She is reading about her own mother in your handwriting.'),
+                    p('When she finishes she looks up.'),
+                    q('What are we going to do.'),
+                    p('We.'),
+                ],
+                choices: [
+                    { text: 'She said we. After everything — she said we. You are still here together.', stateKey: 's31', value: 'A', next: 'act4_s32' },
+                    {
+                        text: 'She said we. But you can hear her deciding what kind of we it will be.',
+                        stateKey: 's31', value: 'B', next: 'act4_s32',
+                        onSelect: () => EE.update(),
+                    },
+                ],
+            }),
+
+            /* SCENE 32 — The Father Finds Out */
+            act4_s32: (S) => ({
+                lead: ['Your father finds out on a Wednesday.'],
+                paragraphs: [
+                    ...(S.dp03 === 'B'
+                        ? [
+                            p('The clinic worker you warned — his caution was noticed. Questions were asked. The trail led back to you through the gaps in his changed behavior.'),
+                            p('Your father traces it methodically. He is, after all, someone who understands how to follow evidence.'),
+                        ]
+                        : S.dp03 === 'A'
+                        ? [
+                            p('Your father finds a discrepancy in his files. Something moved. Something photographed and put back not quite the same way.'),
+                            p('He traces it methodically. He is, after all, someone who understands how to follow evidence.'),
+                        ]
+                        : [
+                            p('Your father notices something in the way you have been looking at him. The quality of attention at the dinner table. The questions you stopped asking.'),
+                            p('He traces it through observation. He is, after all, someone who understands how to read people.'),
+                        ]
+                    ),
+                    p('He does not confront you immediately. He waits. You find out later that he spent two days confirming what you had accessed and who you had spoken to.'),
+                    p('Then he comes to your room. Closes the door. Sits on the edge of your bed.'),
+                    q('We need to talk about what you have been doing.'),
+                    p('His voice is not angry. It is the voice he uses with patients when the diagnosis is serious.'),
+                ],
+                choices: [
+                    { text: 'Fear. Immediate and physical. Your father has never used this voice with you.', stateKey: 's32', value: 'A', next: 'act4_s33' },
+                    { text: 'Something steadier than you expected. You have been preparing for this room without knowing it.', stateKey: 's32', value: 'B', next: 'act4_s33' },
+                ],
+            }),
+
+            /* SCENE 33 — The Confrontation */
+            act4_s33: (S) => ({
+                lead: ['The door is closed. You are both in the room.'],
+                paragraphs: [
+                    /* Movement 1 — The Father Explains */
+                    p('He does not shout. He does not threaten. He explains.'),
+                    p('He tells you about your grandfather. How the old man built the clinic from nothing — genuinely, with his own hands, serving people who had nowhere else to go. How the community loved him. How the candles they still light are earned.'),
+                    p('He tells you about the pharmaceutical costs. The impossible mathematics of serving poor patients with expensive medicine. How the trials began as a way to fund what the clinic could not afford on its own.'),
+                    p('He tells you about your mother. How she found out. How it nearly ended everything. How she stayed because she believed he would stop. How he did not stop because stopping would have meant closing the clinic and abandoning every patient who depended on it.'),
+                    q('Your mother understood. Eventually. She understood that the choice was not between good and bad. It was between two kinds of harm.'),
+                    p('He tells you about Velorin specifically. The cardiac risk he is working to eliminate. The patients who are genuinely better because of it. The ones who died. He knows their names. All of them.'),
+                    q('I carry those names. Every day. That is not nothing.'),
+
+                    /* Movement 2 — The Son Responds */
+                    p('You listen to all of it.'),
+                    ...(S.echoes.cannotStop ? [echo('Your stillness while he speaks has a different quality. You are not deciding. You already decided weeks ago.')] : []),
+                    p('You think about the old woman who lights candles for your grandfather. About the families who are grateful. About the patients who got better. About the ones who did not.'),
+                    ...(S.echoes.grandfatherGrief === 'self' ? [echo('You think about mapping your own feelings onto his grief once. You understand now that grief can be real while still being used.')] : S.echoes.grandfatherGrief === 'empathy' ? [echo('You remember feeling empathy for him when you were younger. That empathy has not vanished. It has just changed shape.')] : []),
+                    ...(S.echoes.mothersWords ? [echo('And then you hear your mother\'s voice. Not a memory exactly. The words she said when you were small — words you carried without understanding what they were for.')] : []),
+                    ...(S.echoes.mothersWords === 'kind' ? [echo('Be kind. Even when the world makes it difficult. Especially then.')] : S.echoes.mothersWords === 'best' ? [echo('You are the best thing that ever happened to this family. Do not let anyone tell you otherwise.')] : []),
+                    p('You look at your father.'),
+                    ...(S.s32 === 'A'
+                        ? [p('The fear is still there. But underneath it — something that will not move.')]
+                        : [p('The steadiness holds. You have been in this room before. Not literally. But you have been building toward it.')]
+                    ),
+                    q('You are asking me to understand. I do understand. That is not the same as agreeing.'),
+
+                    /* Movement 3 — The Father's Final Line */
+                    ...CT.mod('act4_confrontation'),
+                    p('Your father looks at you for a long time.'),
+                    q('You sound exactly like your grandfather.'),
+                    p('He means it as a warning. You hear it as something else entirely.'),
+                ],
+                next: 'act4_dp06',
+            }),
+
+            /* SCENE 34 — The Moment After — DP-06 */
+            act4_dp06: (S) => ({
+                lead: ['Your father leaves the room. You are alone with everything.'],
+                paragraphs: [
+                    p('The documentation is on your desk. The journalist\'s number is in your phone. She is waiting for you to call. Your father is downstairs making tea as if the world has not changed.'),
+                    ...(S.echoes.mothersWords === 'kind' ? [echo('Be kind. Even when the world makes it difficult. Especially then.')] : S.echoes.mothersWords === 'best' ? [echo('You are the best thing that ever happened to this family. Do not let anyone tell you otherwise.')] : []),
+                    p('You have to decide.'),
+                ],
+                choices: [
+                    {
+                        text: 'Go to the journalist. Tonight. Everything. Immediately. Publicly.',
+                        dp: 'dp06', value: 'A', next: 'ending_3',
+                        onSelect: () => EE.update(),
+                    },
+                    {
+                        text: 'Go back into the room. Negotiate. Use what you know as leverage.',
+                        dp: 'dp06', value: 'B', next: 'ending_2',
+                        onSelect: () => EE.update(),
+                    },
+                    {
+                        text: 'Take everything to the authorities. Build something too documented to disappear.',
+                        dp: 'dp06', value: 'C', next: 'ending_1',
+                        onSelect: () => EE.update(),
+                    },
+                    {
+                        text: 'Ask your father to show you everything. Not just the family\'s piece. All of it.',
+                        dp: 'dp06', value: 'D', next: 'ending_4',
+                        onSelect: () => EE.update(),
+                    },
+                ],
+            }),
+
+            /* ENDINGS */
+            ending_1: (S) => ({
+                type: 'ending',
+                ending: {
+                    number: 'ENDING ONE',
+                    title: "The Grandfather's Son",
+                    paragraphs: [
+                        p('You take everything to the authorities. His documentation. The journalist\'s unpublished files. The trial records. You build something too large and documented to quietly disappear.'),
+                        p('The trial is halted. An investigation begins. The community that lit candles for your grandfather\'s memory has to rebuild its entire understanding of the family that memory belonged to.'),
+                        p('She receives proper medical care. You sit with the fact that you chose for her.'),
+                        ...(S.echoes.watchedFatherInGap ? [p('You think about those years after your mother died. Watching your father at dinner, trying to read him. You were trying to see if he was still there. You found something you were not looking for.')] : []),
+                        p('You visit your grandfather\'s grave. Alone. No ceremony. You do not feel like a hero.'),
+                        p('You feel like someone who did the only thing they could live with.'),
+                    ],
+                    finalLine: 'He sounded exactly like his grandfather. He understood now that this was not a warning. It was the only inheritance worth keeping.',
+                },
+            }),
+
+            ending_2: (S) => ({
+                type: 'ending',
+                ending: {
+                    number: 'ENDING TWO',
+                    title: "The Father's Son",
+                    paragraphs: [
+                        p('You go back into the room. You negotiate. You use everything you know as leverage — precise, without raising your voice.'),
+                        p('The trials end. She receives proper medical care. The past stays buried. The empire continues. You join it.'),
+                        p('You become your father\'s successor and his keeper simultaneously. You tell yourself these are different roles.'),
+                        ...CT.mod('ending2'),
+                        p('Years later at a community function. The old woman lights a candle for your grandfather\'s memory. You smile and say thank you and mean something complicated by it.'),
+                        p('Then — a young woman in the waiting room of the clinic. She is poor. She is grateful. A staff member puts a form in front of her. She signs it without reading it fully because this family has always been good to people like her and she has no reason not to trust them.'),
+                        p('She does not know what she signed.'),
+                        ...(S.relationship.trust < 70 ? [p('The girlfriend has a room she has learned not to try to enter. You have never named it for her. You tell yourself it is protection. You have been telling yourself this for years.')] : []),
+                    ],
+                    finalLine: 'He told himself he had saved more than he had sacrificed. Some nights he almost believed it.',
+                },
+            }),
+
+            ending_3: (S) => ({
+                type: 'ending',
+                ending: {
+                    number: 'ENDING THREE',
+                    title: "The Journalist's Ending",
+                    paragraphs: [
+                        p('You go to the journalist. Tonight. Everything. Immediately. Publicly.'),
+                        ...(S.echoes.journalistCaution ? [p('You go to someone you do not entirely respect with something that requires trust. You understand what you are doing. You do it anyway.')] : []),
+                        p('She finds out about her mother the way everyone else does — through the published story. You did not get to tell her privately. The timing did not allow it.'),
+                        p('That may be unforgivable. Even if your reasons were right.'),
+                        p('The journalist tries to tell you that you did the right thing. You ask him: do you feel like you did the right thing? With your incomplete version? He is quiet for a long time.'),
+                        p('You sit alone in a small apartment. The book on the table. Her underlining still visible.'),
+                    ],
+                    finalLine: 'He had answered the question. He was still waiting to feel something other than the cost of it.',
+                },
+            }),
+
+            ending_4: (S) => ({
+                type: 'ending',
+                ending: {
+                    number: 'ENDING FOUR',
+                    title: 'The Inheritance',
+                    paragraphs: [
+                        p('You ask your father to show you everything. Not just the family\'s piece. All of it.'),
+                        p('He is surprised. He takes you deeper. The family is not an exception. They are a node. The exploitation of poor patients for medical advancement is systemic.'),
+                        p('You expose him anyway. Because specific people caused specific harm to specific people and that still matters inside a broken system.'),
+                        p('You do not stop there.'),
+                        ...(S.s31 === 'B' ? [p('She is with you. Their relationship is honest in a way it never was — there is nothing left to protect each other from.')] : []),
+                        p('The journalist: do you understand what you are starting?'),
+                        p('You: I understand what was already started. I am just not looking away anymore.'),
+                    ],
+                    finalLine: 'He had stopped asking for the world\'s permission to begin.',
+                },
+            }),
+
+        }; /* end SCENES */
+
+        /* ── 7. RENDERER ──────────────────────────────────── */
+        const $game = document.getElementById('game');
+        const $tracker = document.getElementById('dp-tracker');
+        const $skip = document.getElementById('skip-hint');
+        let isTyping = false;
+        let skipAll = false;
+
+        function goTo(id) {
+            S.currentScene = id;
+            SM.mark(id);
+            skipAll = false; isTyping = false;
+            $game.classList.add('fade-out');
+            setTimeout(() => {
+                $game.classList.remove('fade-out');
+                const fn = SCENES[id];
+                if (!fn) { console.error('Unknown scene:', id); return; }
+                const scene = fn(S);
+                if (scene.onEnter) scene.onEnter();
+                switch (scene.type) {
+                    case 'title': renderTitle(); break;
+                    case 'special': renderSpecial(scene); break;
+                    case 'ending': renderEnding(scene.ending); break;
+                    case 'placeholder': renderPlaceholder(scene); break;
+                    default: renderNormal(scene); break;
+                }
+            }, 650);
+        }
+
+        function renderNormal(scene) {
+            $game.innerHTML = '';
+            const wrap = document.createElement('div');
+
+            if (scene.act) {
+                const hdr = document.createElement('div');
+                hdr.className = 'act-header';
+                hdr.innerHTML = `<span class="act-label">${scene.act}</span>` + (scene.actSub ? `<span class="act-subtitle">${scene.actSub}</span>` : '');
+                wrap.appendChild(hdr);
+            }
+
+            const narr = document.createElement('div'); narr.id = 'narrative'; wrap.appendChild(narr);
+
+            const cont = document.createElement('button'); cont.id = 'continue-btn'; cont.textContent = '\u25B8  continue';
+            if (scene.next) cont.onclick = () => goTo(scene.next);
+            wrap.appendChild(cont);
+
+            const chDiv = document.createElement('div'); chDiv.id = 'choices';
+            if (scene.choices) {
+                const lbl = document.createElement('span'); lbl.className = 'choice-label'; lbl.textContent = 'What do you do';
+                chDiv.appendChild(lbl);
+                scene.choices.forEach(ch => {
+                    const btn = document.createElement('button'); btn.className = 'choice-btn'; btn.textContent = ch.text;
+                    btn.onclick = () => handleChoice(ch); chDiv.appendChild(btn);
+                });
+            }
+            wrap.appendChild(chDiv);
+            $game.appendChild(wrap);
+
+            const paras = buildParas(scene);
+            typewrite(narr, paras, () => {
+                $skip.classList.remove('visible');
+                if (scene.choices) { chDiv.style.display = 'flex'; setTimeout(() => chDiv.classList.add('visible'), 80); }
+                else if (scene.next) { cont.style.display = 'block'; }
+            });
+        }
+
+        function renderSpecial(scene) {
+            $game.innerHTML = '';
+            const wrap = document.createElement('div');
+            const narr = document.createElement('div'); narr.id = 'narrative'; wrap.appendChild(narr);
+            buildParas(scene).forEach(para => {
+                const el = document.createElement('p'); el.className = pClass(para);
+                el.textContent = typeof para === 'string' ? para : para.text; narr.appendChild(el);
+            });
+            const delay = scene.specialDelay || 8000;
+            if (scene.choices) {
+                const midLine = document.createElement('p'); midLine.className = 'para'; midLine.style.opacity = '0'; midLine.style.transition = 'opacity 1.2s ease';
+                if (scene.specialContinue) { midLine.textContent = scene.specialContinue; wrap.appendChild(midLine); }
+                const chDiv = document.createElement('div'); chDiv.id = 'choices';
+                const lbl = document.createElement('span'); lbl.className = 'choice-label'; lbl.textContent = 'What do you do';
+                chDiv.appendChild(lbl);
+                scene.choices.forEach(ch => {
+                    const btn = document.createElement('button'); btn.className = 'choice-btn'; btn.textContent = ch.text;
+                    btn.onclick = () => handleChoice(ch); chDiv.appendChild(btn);
+                });
+                wrap.appendChild(chDiv); $game.appendChild(wrap);
+                setTimeout(() => { if (scene.specialContinue) midLine.style.opacity = '1'; setTimeout(() => { chDiv.style.display = 'flex'; setTimeout(() => chDiv.classList.add('visible'), 80); }, 2000); }, delay);
+            } else {
+                const cont = document.createElement('button'); cont.id = 'continue-btn';
+                cont.textContent = scene.specialContinue || '\u25B8  continue';
+                cont.onclick = () => goTo(scene.next); wrap.appendChild(cont); $game.appendChild(wrap);
+                setTimeout(() => { cont.style.display = 'block'; }, delay);
+            }
+        }
+
+        function renderTitle() {
+            $game.innerHTML = `
+    <div id="title-screen">
+      <span class="title-word">VELORIN</span>
+      <div class="title-rule"></div>
+      <p class="title-quote">There are families you are born into.<br>And there are families that build themselves<br>inside you before you understand<br>what is being constructed.</p>
+      <button class="btn-begin" onclick="goTo('act1_hospital')">Begin</button>
+    </div>`;
+        }
+
+        function renderPlaceholder(scene) {
+            $game.innerHTML = `
+    ${scene.act ? `<div class="act-header" style="text-align:center;border:none;margin-bottom:1.5rem;"><span class="act-label">${scene.act}</span>${scene.actSub ? `<span class="act-subtitle">${scene.actSub}</span>` : ''}</div>` : ''}
+    <div class="placeholder-screen">
+      <div class="placeholder-line"></div>
+      <p class="placeholder-tag">In development</p>
+      <p class="placeholder-note">${scene.note || 'This section is being written.'}</p>
+      <br><br>
+      <button class="btn-restart" style="opacity:1" onclick="goTo('title')">Return to beginning</button>
+    </div>`;
+        }
+
+        function renderEnding(e) {
+            $game.innerHTML = '';
+            const wrap = document.createElement('div'); wrap.className = 'ending-screen';
+            const num = document.createElement('span'); num.className = 'ending-number'; num.textContent = e.number; wrap.appendChild(num);
+            const narr = document.createElement('div'); narr.id = 'narrative'; wrap.appendChild(narr);
+            const rule = document.createElement('div'); rule.className = 'ending-rule'; rule.style.display = 'none'; wrap.appendChild(rule);
+            const fin = document.createElement('p'); fin.className = 'ending-final-line'; fin.textContent = e.finalLine; wrap.appendChild(fin);
+            const rb = document.createElement('button'); rb.className = 'btn-restart'; rb.textContent = 'Begin again';
+            rb.onclick = () => { SM.reset(); goTo('title'); }; wrap.appendChild(rb); $game.appendChild(wrap);
+            typewrite(narr, e.paragraphs || [], () => {
+                $skip.classList.remove('visible');
+                rule.style.display = 'block';
+                setTimeout(() => { fin.classList.add('visible'); setTimeout(() => rb.classList.add('visible'), 2000); }, 1500);
+            });
+        }
+
+        /* ── 8. TYPEWRITER ────────────────────────────────── */
+        function typewrite(container, paras, onDone) {
+            isTyping = true; skipAll = false; $skip.classList.add('visible');
+            const onSkip = (e) => { if (!isTyping) return; if (e.type === 'keydown' && e.code !== 'Space' && e.code !== 'Enter') return; skipAll = true; };
+            document.addEventListener('click', onSkip, { capture: true });
+            document.addEventListener('keydown', onSkip, { capture: true });
+            let i = 0;
+            const done = () => { isTyping = false; document.removeEventListener('click', onSkip, true); document.removeEventListener('keydown', onSkip, true); if (onDone) onDone(); };
+            const typeP = () => {
+                if (i >= paras.length) { done(); return; }
+                const para = paras[i++];
+                const text = typeof para === 'string' ? para : para.text;
+                const el = document.createElement('p'); el.className = pClass(para); container.appendChild(el);
+                if (skipAll) { el.textContent = text; setTimeout(typeP, 40); return; }
+                const cur = document.createElement('span'); cur.className = 'cursor'; el.appendChild(cur);
+                const spd = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--type-speed')) || 20;
+                const dly = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--para-delay')) || 380;
+                let c = 0;
+                const typeC = () => {
+                    if (skipAll) { el.removeChild(cur); el.textContent = text; setTimeout(typeP, 40); return; }
+                    if (c < text.length) { el.removeChild(cur); el.textContent += text[c++]; el.appendChild(cur); setTimeout(typeC, spd); }
+                    else { el.removeChild(cur); setTimeout(typeP, dly); }
+                };
+                typeC();
+            };
+            typeP();
+        }
+
+        function pClass(p) { if (typeof p === 'string') return 'para'; switch (p.style) { case 'quote': return 'para para-quote'; case 'cold': return 'para para-cold'; case 'echo': return 'para para-echo'; case 'lead': return 'para para-lead'; default: return 'para'; } }
+
+        function buildParas(scene) {
+            const leads = (scene.lead || []).map(l => ({ text: typeof l === 'string' ? l : l.text, style: 'lead' }));
+            return [...leads, ...(scene.paragraphs || []), ...(scene.contaminationScene ? CT.mod(scene.contaminationScene) : [])];
+        }
+
+        /* ── 9. CHOICE HANDLER ────────────────────────────── */
+        function handleChoice(ch) {
+            if (ch.dp) S[ch.dp] = ch.value;
+            if (ch.stateKey) S[ch.stateKey] = ch.value;
+            if (ch.onSelect) ch.onSelect();
+            EE.update(); SM.save(); updateDots();
+            goTo(ch.next === '__ending__' ? calcEnding() : ch.next);
+        }
+
+        function updateDots() {
+            ['dp01', 'dp02', 'dp03', 'dp04', 'dp05', 'dp06'].forEach(k => {
+                const d = document.getElementById('dot-' + k); if (!d) return;
+                S[k] !== null ? d.classList.add('filled') : d.classList.remove('filled');
+            });
+            if (['dp01', 'dp02', 'dp03', 'dp04', 'dp05', 'dp06'].some(k => S[k] !== null)) $tracker.classList.add('visible');
+        }
+
+        /* ── 10. AUDIO PLACEHOLDER ────────────────────────── */
+        const AUDIO = { on: false, toggle() { this.on = !this.on; document.getElementById('audio-btn').textContent = this.on ? '\u266A Sound on' : '\u266A Sound off'; } };
+
+        /* ── 11. DEV TOOLS ────────────────────────────────── */
+        window.dev = {
+            state: () => console.table(S),
+            jump: (id) => goTo(id),
+            ending: () => console.log('Ending:', calcEnding()),
+            contamination: () => console.log('Level:', S.contamination, '\nLog:', S.contaminationLog),
+            echoes: () => console.table(S.echoes),
+            reset: () => { SM.reset(); goTo('title'); },
+            setDP: (dp, v) => { S[dp] = v; EE.update(); updateDots(); SM.save(); console.log(dp, '=', v); },
+            setContamination: (n) => { S.contamination = n; SM.save(); console.log('Contamination set to', n); },
+        };
+
+        /* ── 12. INIT ─────────────────────────────────────── */
+        window.addEventListener('load', () => {
+            SM.load(); updateDots();
+            if (S.currentScene && S.currentScene !== 'title' && S.visitedScenes.length > 0) {
+                $game.innerHTML = `
+      <div id="title-screen">
+        <span class="title-word">VELORIN</span>
+        <div class="title-rule"></div>
+        <p class="title-quote">There are families you are born into.<br>And there are families that build themselves<br>inside you before you understand<br>what is being constructed.</p>
+        <button class="btn-begin" style="margin-bottom:0.75rem" onclick="goTo('${S.currentScene}')">Continue</button><br>
+        <button class="btn-begin" style="font-size:0.58rem;opacity:0.6" onclick="dev.reset()">Start over</button>
+      </div>`;
+            } else {
+                renderTitle();
+            }
+        });
+    </script>
+</body>
+
+</html>
